@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>營養健身規劃</title>
+<style>
+/* VOICE everyday health tool: clear, confident, a little hearty
+   IDEA a printed nutrition facts label: heavy black rules, bold figures, plain rows
+   PICTURE the live result: big BMI on a zoned scale, then a weight curve walking to the target
+   COLOUR white ground, black ink, leaf green for healthy, tomato red for the target and actions
+   TYPE built-in fonts: Helvetica Neue / Arial for figures + PingFang TC / Microsoft JhengHei for Chinese text
+   LAYOUT laptop: inputs column beside a big label card; bands below for diet and exercise. phone: title, label, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121412);--ink:light-dark(#111111,#f1f0ea);--mut:light-dark(#5c5c58,#a9a9a2);--line:light-dark(#111111,#e9e8e1);--soft:light-dark(#f3f2ed,#1c1f1c);--leaf:light-dark(#2b8a3e,#5cc46f);--tom:light-dark(#d9381e,#ff6a4d);--sun:light-dark(#e09400,#f2b43c);--sky:light-dark(#5b97c9,#7fb3df);--card:light-dark(#ffffff,#171a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang TC","Microsoft JhengHei","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:"Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei",sans-serif;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 6px;font-weight:900;text-wrap:balance}
+h3{font-size:17px;margin:0 0 8px;font-weight:900}
+p{margin:0 0 10px}
+.jump{display:flex;gap:8px;margin:4px 0 14px;overflow-x:auto;padding-bottom:4px}
+.jump a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:20px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.jump a:hover,.jump a:focus-visible{background:var(--ink);color:var(--bg)}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.lede{color:var(--mut);max-width:62ch;margin-bottom:22px}
+.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.panel .note{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent);font-size:14px;color:var(--mut)}
+.panel{background:var(--soft);border-radius:14px;padding:20px}
+label{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+.f{margin-bottom:16px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.inp{display:flex;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:10px;height:48px;padding:0 12px}
+.inp input{flex:1;border:0;background:none;color:var(--ink);font:600 18px "Helvetica Neue",Arial,sans-serif;width:100%;outline:none}
+.inp span{color:var(--mut);font-size:14px;white-space:nowrap}
+.inp:focus-within{outline:3px solid var(--tom);outline-offset:2px}
+select{width:100%;height:48px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;padding:0 10px}
+.seg{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;height:48px}
+.seg button{flex:1;border:0;background:var(--card);color:var(--ink);font:700 16px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;cursor:pointer}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+.label{border:3px solid var(--line);padding:16px 20px 20px;background:var(--card)}
+.label .hd{font-weight:900;font-size:clamp(28px,3.4vw,40px);line-height:1;border-bottom:10px solid var(--line);padding-bottom:10px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.label .hd small{font-size:14px;font-weight:700;color:var(--mut)}
+.bmi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:end;padding:14px 0;border-bottom:4px solid var(--line)}
+.big{font-size:clamp(64px,9vw,104px);line-height:.9}
+.cat{font-size:clamp(22px,2.4vw,28px);font-weight:900}
+.scale{position:relative;margin:40px 0 34px}
+.zones{display:flex;height:22px;border-radius:4px;overflow:hidden}
+.zones div{height:100%}
+.ticks{position:relative;height:18px;font-size:13px;color:var(--mut)}
+.ticks span{position:absolute;transform:translateX(-50%);top:4px;white-space:nowrap}
+.pin{position:absolute;top:-12px;width:0;transform:translateX(-50%)}
+.pin i{display:block;width:4px;height:46px;background:var(--ink);margin:0 auto;border-radius:2px}
+.pin b{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+.pin.t i{background:var(--tom);width:4px}
+.pin.t b{color:var(--tom);top:auto;bottom:-24px}
+.lr{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.lr:last-child{border-bottom:0}
+.lr .v{white-space:nowrap;font-family:"Helvetica Neue",Arial,sans-serif;font-weight:800}
+.lr.thick{border-bottom:4px solid var(--line)}
+.goal{background:var(--leaf);color:#fff}
+.goal .lede{color:color-mix(in srgb,#fff 82%,transparent)}
+.ghead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.gctl{display:grid;gap:14px;align-content:start}
+.gctl label{color:#fff}
+.gctl .inp,.gctl select{border-color:#0b2e14}
+.gctl .seg{border-color:#0b2e14}
+.gctl .seg button+button{border-color:#0b2e14}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.kpi{background:color-mix(in srgb,#000 18%,transparent);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1}
+.kpi span{font-size:14px}
+.figbox{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.fig{position:relative;min-height:280px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;font-family:"Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei",sans-serif}
+.warn{background:#fff3cd;color:#4a3500;border-radius:10px;padding:10px 14px;font-size:15px;margin-top:4px}
+.warn:empty{display:none}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-top:28px}
+.box{background:var(--card);color:var(--ink);border-radius:14px;padding:18px 20px}
+.mac{margin-bottom:12px}
+.mac .t{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.mac .bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;margin-top:4px}
+.mac .bar i{display:block;height:100%;border-radius:7px}
+.srv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--soft)}
+.dots{display:flex;gap:3px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--leaf)}
+.dots i.h{background:linear-gradient(90deg,var(--leaf) 50%,var(--soft) 50%)}
+.srv .q small{display:block;font-size:12px;color:var(--tom);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-weight:700}
+.srv .q{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:800;white-space:nowrap;text-align:right}
+.wk7{margin-top:20px}
+.wkhd{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:12px}
+.wkhd h3{margin:0}
+table.menu{width:100%;border-collapse:collapse;font-size:15px}
+.menu th{text-align:left;font-size:14px;padding:8px 10px;border-bottom:3px solid var(--ink);vertical-align:bottom}
+.menu th em{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--mut)}
+.menu td{padding:10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent);vertical-align:top;line-height:1.5}
+.menu td:first-child{font-weight:900;white-space:nowrap;width:4em}
+.menu tr:nth-child(even) td{background:color-mix(in srgb,var(--leaf) 6%,transparent)}
+@media(max-width:600px){.menu thead{display:none}.menu tr{display:block;padding:10px 0;border-bottom:2px solid var(--ink)}.menu td{display:block;border:0;padding:4px 0;background:none!important}.menu td:not(:first-child)::before{content:attr(data-l);display:block;font-weight:700;font-size:13px;color:var(--mut)}.menu td:first-child{font-size:17px;width:auto}.wkhd .btn{margin-left:0}}
+.tips{margin:0;padding-left:1.2em}
+.tips li{margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:700 15px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--tom);border-color:var(--tom);color:#fff}
+.exctl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:end;margin:20px 0 26px}
+input[type=range]{width:100%;accent-color:var(--tom);height:44px}
+.week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.goal.minor .kpis,.goal.minor .figbox,.goal.minor .cols3>:not(:last-child),.goal.minor .wk7,.goal.minor .gctl .row2{display:none}
+.goal.minor .ghead,.goal.minor .cols3{grid-template-columns:minmax(0,1fr)}
+.day{border:3px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.day.rest{border-style:dashed;border-width:2px;background:var(--soft)}
+.day .dn{font-weight:900;font-size:15px;display:flex;justify-content:space-between}
+.day .ty{font-size:18px;font-weight:900;line-height:1.2}
+.day .mt{font-size:13px;color:var(--mut)}
+.day ul{margin:2px 0 0;padding-left:1.1em;font-size:14px;line-height:1.45}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:9px;color:#fff;align-self:start}
+.sum{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:20px;padding-top:16px;border-top:4px solid var(--line)}
+.sum div b{font-size:28px;display:block;line-height:1.1}
+.sum div span{font-size:14px;color:var(--mut)}
+.btn{min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:700 15px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;cursor:pointer;margin-left:auto}
+.extip{margin-top:14px}
+.extip p{margin:0 0 8px;padding:10px 14px;border-left:4px solid var(--tom);background:color-mix(in srgb,var(--tom) 8%,transparent);border-radius:0 8px 8px 0;font-size:15px}
+.chip.dim{border-style:dashed;opacity:.55}
+.actnote{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px;padding:12px 16px;background:var(--soft);border-radius:12px}
+.actnote p{margin:0;flex:1 1 320px;font-size:15px}
+.btn2{min-height:44px;padding:0 16px;border:2px solid var(--tom);border-radius:10px;background:var(--card);color:var(--tom);font:700 15px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;cursor:pointer}
+.btn2[hidden]{display:none}
+.agew{color:var(--tom);font-weight:700}
+.news{border-top:10px solid var(--ink)}
+.nhd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px}
+.nhd p{margin:0;font-size:15px;color:var(--mut)}
+.ncols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+.ntag{border-bottom:4px solid var(--ink);padding-bottom:6px;margin-bottom:0}
+.nitem{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 14px;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+.nitem time{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:15px;white-space:nowrap;padding-top:2px}
+.nitem a.t{color:var(--ink);font-weight:900;font-size:17px;line-height:1.35;text-decoration:none}
+.nitem a.t:hover,.nitem a.t:focus-visible{text-decoration:underline;text-decoration-color:var(--tom);text-decoration-thickness:2px}
+.nitem p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+.nitem .by{font-size:13px;font-weight:700;color:var(--tom);margin-top:4px}
+.nsrc{margin:28px 0 12px;padding:16px 20px;background:var(--soft);border-radius:12px}
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:6px 20px;font-size:15px}
+.srcs a{color:var(--ink);font-weight:700}
+.srcs span{color:var(--mut);font-weight:400}
+@media(max-width:700px){.ncols{grid-template-columns:minmax(0,1fr)}}
+.foot{font-size:13px;color:var(--mut);border-top:1px solid var(--soft)}
+@media(max-width:1000px){.week{grid-template-columns:repeat(3,minmax(0,1fr))}.cols3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols3>:last-child{grid-column:1/-1}}
+@media(max-width:820px){.top,.ghead{grid-template-columns:minmax(0,1fr)}.top .label{order:-1}.exctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.exctl>:first-child{grid-column:1/-1}}
+@media(max-width:600px){.cols3{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:minmax(0,1fr)}.day{flex-direction:row;flex-wrap:wrap;gap:4px 12px}.day .dn{width:100%}.day ul{width:100%}.btn{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.pin{transition:left .5s cubic-bezier(.3,1.4,.5,1)}.mac .bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<section class="band" id="body-stats"><div class="wrap">
+<h1>營養健身規劃</h1>
+<nav class="jump scroll" aria-label="頁內導覽"><a href="#body-stats">身體標示</a><a href="#diet">目標與飲食</a><a href="#menu7">七日菜單</a><a href="#exercise">運動菜單</a><a href="#news">健康週報</a></nav>
+<p class="lede">填入身體資料，右邊的標示即時更新。往下設定目標體重，取得每日飲食份量，再挑喜歡的運動，排出一週菜單。</p>
+<div class="top">
+  <form class="panel" id="form" autocomplete="off">
+    <div class="f"><label id="sexL">性別</label><div class="seg" id="sex" role="group" aria-labelledby="sexL"><button type="button" data-v="m">男</button><button type="button" data-v="f">女</button></div></div>
+    <div class="row2 f">
+      <div><label for="h">身高</label><div class="inp"><input id="h" type="number" inputmode="decimal" min="120" max="230" step="0.1"><span>公分</span></div></div>
+      <div><label for="w">體重</label><div class="inp"><input id="w" type="number" inputmode="decimal" min="30" max="250" step="0.1"><span>公斤</span></div></div>
+    </div>
+    <div class="f"><label for="age">年齡</label><div class="inp"><input id="age" type="number" inputmode="numeric" min="15" max="90"><span>歲</span></div></div>
+    <div class="f" style="margin:0"><label for="act">平常活動量</label>
+      <select id="act">
+        <option value="1.2">久坐少動（辦公室、幾乎不運動）</option>
+        <option value="1.375">輕度（每週運動 1–3 天）</option>
+        <option value="1.55">中度（每週運動 3–5 天）</option>
+        <option value="1.725">高度（每週運動 6–7 天）</option>
+        <option value="1.9">非常高（勞力工作或每天訓練）</option>
+      </select>
+      <div class="hint">用來估算每日消耗熱量</div>
+    </div>
+    <div class="note">資料只存在這台裝置的瀏覽器，下次打開會自動帶入。BMI 適用 18 歲以上成人；孕婦、運動員等肌肉量高的人僅供參考。</div>
+  </form>
+  <div class="label" aria-live="polite">
+    <div class="hd">身體標示 <small id="who"></small></div>
+    <div class="bmi"><div class="big num" id="bmi">--</div><div><div class="cat" id="cat"></div><div class="hint" style="font-size:15px" id="catTxt"></div></div></div>
+    <div class="scale">
+      <div class="zones"><div style="flex:3.5;background:var(--sky)"></div><div style="flex:5.5;background:var(--leaf)"></div><div style="flex:3;background:var(--sun)"></div><div style="flex:8;background:var(--tom)"></div></div>
+      <div class="ticks" id="ticks"></div>
+      <div class="pin" id="pinNow"><b>現在</b><i></i></div>
+      <div class="pin t" id="pinT"><i></i><b>目標</b></div>
+    </div>
+    <div class="lr thick"><span>建議標準體重（BMI 22）</span><span class="v" id="std"></span></div>
+    <div class="lr"><span>健康體重範圍（BMI 18.5–24）</span><span class="v" id="rng"></span></div>
+    <div class="lr"><span>基礎代謝率 BMR</span><span class="v" id="bmr"></span></div>
+    <div class="lr"><span>每日總消耗 TDEE</span><span class="v" id="tdee"></span></div>
+  </div>
+</div>
+</div></section>
+
+<section class="band goal" id="diet"><div class="wrap">
+<h2 id="gTitle">設定目標體重</h2>
+<p class="lede">預設是標準體重，也可以自己輸入。速度越快每日熱量越低，一週減 0.5 公斤是多數人能持續的節奏。</p>
+<div class="ghead">
+  <div class="gctl">
+    <div class="row2">
+      <div><label for="tw">目標體重</label><div class="inp"><input id="tw" type="number" inputmode="decimal" min="30" max="250" step="0.1"><span>公斤</span></div></div>
+      <div><label for="pace">每週變化</label><select id="pace"><option value="0.25">0.25 公斤（溫和）</option><option value="0.5">0.5 公斤（建議）</option><option value="0.75">0.75 公斤（積極）</option><option value="1">1 公斤（短期）</option></select></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b class="num" id="kcal">--</b><span>每日建議熱量（大卡）</span></div>
+      <div class="kpi"><b class="num" id="wk">--</b><span id="wkL">預計週數</span></div>
+      <div class="kpi"><b class="num" id="diff">--</b><span>與目前體重差距</span></div>
+    </div>
+    <div class="warn" id="warn"></div>
+  </div>
+  <div class="figbox"><h3 id="chartT">體重變化預估</h3><div class="fig"><svg id="chart" role="img" aria-label="體重變化預估曲線"></svg></div></div>
+</div>
+<div class="cols3">
+  <div class="box"><h3>三大營養素</h3><div id="macros"></div><p class="hint" id="macroNote"></p></div>
+  <div class="box"><h3>每日六大類食物份數</h3><div id="srv"></div><p class="hint">依國健署每日飲食指南，取最接近的熱量等級</p></div>
+  <div class="box"><h3>飲食建議</h3><ul class="tips" id="tips"></ul></div>
+</div>
+<div class="box wk7" id="menu7">
+  <div class="wkhd"><h3>七日菜單</h3><button class="btn" id="copyMenu" type="button">複製七日菜單</button></div>
+  <div class="scroll"><table class="menu stack" id="menuT"></table></div>
+  <p class="hint" id="menuNote"></p>
+</div>
+</div></section>
+
+<section class="band" id="exercise"><div class="wrap">
+<h2>一週運動菜單</h2>
+<p class="lede">選擇喜歡的運動（可複選），設定每週天數與每次時間，系統依目標分配有氧與肌力，並估算消耗熱量。</p>
+<div><label id="typL">運動種類</label><div class="chips" id="types" role="group" aria-labelledby="typL"></div></div>
+<div class="exctl">
+  <div><label id="lvlL">程度</label><div class="seg" id="lvl" role="group" aria-labelledby="lvlL"><button type="button" data-v="0">初學</button><button type="button" data-v="1">中等</button><button type="button" data-v="2">進階</button></div></div>
+  <div><label for="days">每週天數：<span id="daysV"></span> 天</label><input id="days" type="range" min="2" max="6" step="1"></div>
+  <div><label for="mins">每次時間：<span id="minsV"></span> 分鐘</label><input id="mins" type="range" min="20" max="90" step="5"></div>
+</div>
+<div class="week" id="week"></div>
+<div class="actnote" id="actNote"><p id="actTxt"></p><button type="button" class="btn2" id="actBtn"></button></div>
+<div class="extip" id="exTip"></div>
+<div class="sum">
+  <div><b class="num" id="sMin">--</b><span>每週運動分鐘</span></div>
+  <div><b class="num" id="sKcal">--</b><span>每週約消耗（大卡）</span></div>
+  <div><b class="num" id="sWho">--</b><span id="sWhoL">WHO 每週 150 分鐘有氧建議</span></div>
+  <div><b class="num" id="sStr">--</b><span id="sStrL">肌力訓練天數</span></div>
+  <button class="btn" id="copy" type="button">複製運動菜單</button>
+</div>
+</div></section>
+
+<section class="band news" id="news"><div class="wrap">
+<div class="nhd"><h2>健康週報</h2><p class="num" id="newsDate"></p></div>
+<p class="lede">整理國內外減重與健康新聞，點標題看原文。</p>
+<div class="ncols">
+  <div><h3 class="ntag">國內</h3><div id="newsTW"></div></div>
+  <div><h3 class="ntag">國際</h3><div id="newsINT"></div></div>
+</div>
+<div class="nsrc"><h3>固定追蹤的新聞來源</h3><div class="srcs" id="srcs"></div></div>
+<p class="hint">新聞摘要僅供參考，不是醫療建議。減重藥物需經醫師評估與處方，請勿網購或共用針劑。</p>
+</div></section>
+
+<footer class="band foot"><div class="wrap">
+BMI 分級依衛福部國健署成人標準：過輕 &lt;18.5、正常 18.5–24、過重 24–27、肥胖 ≥27。BMR 以 Mifflin-St Jeor 公式估算，運動消耗以 MET 值估算，1 公斤脂肪約 7,700 大卡。數字皆為估算，懷孕、慢性病、未成年或年長者請先諮詢醫師或營養師。
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='nutrifit-v1';
+let st={sex:'f',h:160,w:62,age:32,act:'1.375',tw:null,pace:'0.5',types:['walk','strength','yoga'],lvl:'0',days:3,mins:40};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const r1=x=>Math.round(x*10)/10;
+const fmt=x=>Math.round(x).toLocaleString('zh-TW');
+
+const EX=[
+ {id:'walk',n:'快走',met:4.3,k:'c',c:'#2b8a3e',p:['暖身慢走 5 分鐘','以「能說話但不能唱歌」的速度快走','擺臂、步幅略大','緩和伸展小腿、大腿 5 分鐘']},
+ {id:'jog',n:'慢跑',met:8,k:'c',c:'#d9381e',p:['快走暖身 5 分鐘','跑 4 分＋走 1 分循環（進階可連續跑）','保持呼吸平穩、步頻約 170','緩和走路與伸展 5 分鐘']},
+ {id:'swim',n:'游泳',met:6,k:'c',c:'#2f7fc1',p:['池畔熱身、慢游 100 公尺','自由式或蛙式 50 公尺 × 多趟，間休 30 秒','最後 5 分鐘放慢踢水','上岸伸展肩頸']},
+ {id:'bike',n:'騎自行車',met:6.8,k:'c',c:'#e09400',p:['輕踩 5 分鐘熱身','中等阻力穩定騎乘','可穿插 1 分鐘加速 × 5 次','輕踩緩和並伸展大腿']},
+ {id:'rope',n:'跳繩',met:10,k:'c',c:'#b0306b',p:['開合跳、手腕繞環熱身','跳 1 分鐘＋休 30 秒循環','雙腳輪替、前腳掌落地','伸展小腿與跟腱']},
+ {id:'hiit',n:'HIIT',met:8,k:'c',c:'#7a3fbf',p:['動態熱身 5 分鐘','開合跳、登山者、深蹲跳、波比各 40 秒','每動作間休 20 秒，做 3–4 輪','慢走與伸展 5 分鐘']},
+ {id:'strength',n:'重量訓練',met:5,k:'s',c:'#111111'},
+ {id:'body',n:'居家徒手',met:3.8,k:'s',c:'#5c5c58'},
+ {id:'yoga',n:'瑜伽伸展',met:2.5,k:'f',c:'#3a9d8f',p:['貓牛式、下犬式喚醒脊椎','戰士一、二式與三角式','鴿式、坐姿前彎放鬆髖部','大休息 3 分鐘']}
+];
+const SPLIT={
+ strength:[['下肢日',['槓鈴或啞鈴深蹲','羅馬尼亞硬舉','弓箭步','站姿提踵']],['上肢日',['臥推或啞鈴胸推','啞鈴划船','肩上推舉','滑輪下拉']],['全身＋核心',['高腳杯深蹲','壺鈴擺盪','伏地挺身','棒式 45 秒']]],
+ body:[['下肢徒手',['深蹲','後跨弓箭步','臀橋','靠牆坐 30 秒']],['上肢徒手',['伏地挺身（可跪姿）','椅子撐體','毛巾划船','超人式']],['核心循環',['棒式','死蟲式','側棒式','登山者']]]
+};
+const SETS=['2 組 × 12 下','3 組 × 10–12 下','4 組 × 8–10 下'];
+const LV=['輕鬆','中等','較強'];
+const DN=['一','二','三','四','五','六','日'];
+const POS={2:[1,4],3:[0,2,4],4:[0,1,3,5],5:[0,1,2,4,5],6:[0,1,2,3,4,5]};
+
+// 國健署每日飲食指南（依熱量）
+const GUIDE=[[1200,1.5,3,1.5,3,2,4],[1500,2.5,4,1.5,3,2,4],[1800,3,5,1.5,3,2,5],[2000,3,6,1.5,4,3,6],[2200,3.5,6,1.5,4,3.5,6],[2500,4,7,1.5,5,4,7],[2700,4,8,2,5,4,8]];
+const FG=[['全穀雜糧','碗'],['豆魚蛋肉','份'],['乳品','杯'],['蔬菜','份'],['水果','份'],['油脂堅果','份']];
+
+const els={h:$('h'),w:$('w'),age:$('age'),act:$('act'),tw:$('tw'),pace:$('pace'),days:$('days'),mins:$('mins')};
+function segInit(id,key){const s=$(id);s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;render()});}
+segInit('sex','sex');segInit('lvl','lvl');
+$('types').innerHTML=EX.map(x=>`<button type="button" class="chip" data-id="${x.id}">${x.n}</button>`).join('');
+$('types').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const i=st.types.indexOf(b.dataset.id);if(i>=0){if(st.types.length>1)st.types.splice(i,1)}else st.types.push(b.dataset.id);render()});
+for(const k of ['h','w','age','act','pace','days','mins'])els[k].value=st[k];
+if(st.tw)els.tw.value=st.tw;
+for(const k of ['h','w','age','act','pace','days','mins'])els[k].addEventListener('input',()=>{const v=els[k].value;st[k]=(k==='act'||k==='pace')?v:+v;render()});
+els.tw.addEventListener('input',()=>{st.tw=els.tw.value?+els.tw.value:null;render()});
+$('form').addEventListener('submit',e=>e.preventDefault());
+
+const zoneOf=b=>b<18.5?['過輕','var(--sky)','體重偏低，建議增加熱量與蛋白質，搭配肌力訓練']:b<24?['正常','var(--leaf)','維持得很好，持續均衡飲食與規律運動']:b<27?['過重','var(--sun)','建議溫和減重，先從飲料、宵夜與油炸物下手']:['肥胖','var(--tom)','建議設定減重目標，必要時諮詢醫師或營養師'];
+const posPct=b=>Math.max(0,Math.min(100,(b-15)/20*100));
+const pinPct=b=>Math.max(5,Math.min(95,posPct(b)));
+let plan={};
+
+// 份數換算三大營養素（國健署食物代換表概略值）
+const EXG=[[2,15,0],[7,0,4],[8,12,4],[1,5,0],[0,15,0],[0,0,5]];
+function macroOf(g){const n=[g[1]*4,g[2],g[3],g[4],g[5],g[6]];const m={p:0,c:0,f:0};n.forEach((q,i)=>{m.p+=q*EXG[i][0];m.c+=q*EXG[i][1];m.f+=q*EXG[i][2]});for(const k in m)m[k]=Math.round(m[k]);return m}
+function adjServ(g0,target){
+  const g=g0.slice();let n=0;const minG=Math.max(1,Math.round(g0[1]*0.67*4)/4);
+  const pr=()=>macroOf(g).p;
+  while(pr()<target-5&&n<8){
+    if(g[1]-0.25>=minG){g[1]=Math.round((g[1]-0.25)*4)/4;g[2]+=1}
+    else if(g[6]>2){g[6]-=1;g[2]+=1}
+    else break;
+    n++;
+  }
+  return {g,n,m:macroOf(g)};
+}
+// 七日菜單：六大類份數分配到早、中、晚三餐，每天換不同食物
+const bowl=x=>{x=Math.round(x*4)/4;const w=Math.floor(x),f=x-w,F={0.25:'1/4',0.5:'半',0.75:'3/4'}[f];return w===0?(f===0.5?'半碗':F+' 碗'):F?(f===0.5?`${w} 碗半`:`${w} 又 ${F} 碗`):`${w} 碗`};
+const B2=n=>bowl(n/2),B4=n=>bowl(n/4);
+const FD={
+ toast:['全麥吐司',n=>`${n} 片`],oat:['燕麥片',n=>`${n*20} 公克`],mantou:['全麥饅頭',n=>`${n*30} 公克`],sweet:['蒸地瓜',n=>`${n*55} 公克`],
+ brown:['糙米飯',B4],multi:['五穀飯',B4],noodle:['湯麵（熟麵）',B2],soba:['蕎麥麵（熟）',B2],pasta:['義大利麵（熟）',B2],
+ egg:['水煮蛋',n=>`${n} 顆`],fegg:['荷包蛋',n=>`${n} 顆`],soy:['無糖豆漿',n=>`${n*190} 毫升`],
+ chicken:['香煎雞胸',n=>`${n*30} 公克`],fish:['鹽烤鯖魚',n=>`${n*35} 公克`],salmon:['清蒸鮭魚',n=>`${n*35} 公克`],milkfish:['乾煎虱目魚',n=>`${n*35} 公克`],
+ beef:['瘦牛肉片',n=>`${n*35} 公克`],pork:['滷瘦豬肉',n=>`${n*35} 公克`],shrimp:['蝦仁',n=>`${n*50} 公克`],
+ tofu:['傳統豆腐',n=>`${n*80} 公克`],dtofu:['豆干',n=>`${n*40} 公克`],skin:['豆包',n=>`${n*30} 公克`],
+ milk:['低脂鮮奶',n=>`${Math.round(n*240)} 毫升`],yogurt:['飯後無糖優格',n=>`${Math.round(n*210)} 公克`]
+};
+// 7 天：[早餐主食, 早餐蛋白質×2, 早餐蔬菜, 早餐水果, 午餐主食, 午餐蛋白質, 午餐蔬菜, 午餐水果, 晚餐主食, 晚餐蛋白質×2, 晚餐蔬菜]
+const W7=[
+  ['toast','egg','soy','生菜番茄','香蕉','brown','chicken','燙地瓜葉','芭樂','multi','tofu','fish','炒高麗菜'],
+  ['oat','egg','soy','小番茄','蘋果','multi','salmon','蒜炒花椰菜','柳丁','brown','dtofu','pork','清炒菠菜'],
+  ['mantou','fegg','soy','小黃瓜','香蕉','brown','pork','香菇青江菜','奇異果','soba','tofu','chicken','涼拌海帶芽'],
+  ['sweet','egg','soy','生菜番茄','木瓜','pasta','shrimp','番茄炒櫛瓜','蘋果','multi','skin','milkfish','炒空心菜'],
+  ['toast','egg','soy','小番茄','芭樂','brown','beef','炒甜椒洋蔥','香蕉','multi','tofu','salmon','燙A菜'],
+  ['oat','egg','soy','小黃瓜','奇異果','noodle','chicken','燙小白菜','柳丁','brown','dtofu','shrimp','蒜炒四季豆'],
+  ['mantou','fegg','soy','生菜番茄','蘋果','multi','milkfish','炒高麗菜','芭樂','brown','tofu','beef','清炒菠菜']];
+const KC={g:70,p:65,d:120,v:25,f:60,o:45};
+const DAYS=['週一','週二','週三','週四','週五','週六','週日'];
+let menuTxt='';
+function renderMeals(g,p){
+  const M=W7;
+  const G=Math.round(g[1]*4),P=g[2],Dy=g[3],V=g[4],Fr=g[5],O=g[6];
+  const gB=Math.min(4,Math.round(G*0.25)),gL=Math.round((G-gB)/2),gD=G-gB-gL;
+  const pB=P>=6?2:1,pL=Math.ceil((P-pB)/2),pD=P-pB-pL;
+  const vB=V>=5?1:0,vD=Math.ceil((V-vB)/2),vL=V-vB-vD;
+  const fB=Math.floor(Fr)/2,fL=Fr-fB,yL=Dy-1;
+  const oL=Math.ceil((O-1)/2),oD=O-1-oL;
+  const f=(k,n)=>n>0?`${FD[k][0]} ${FD[k][1](n)}`:'';
+  const vg=(nm,n)=>n>0?`${nm} ${bowl(n/2)}`:'';
+  const fr=(nm,n)=>n>0?`${nm} ${n} 份`:'';
+  const oil=n=>n>0?`烹調油 ${n} 茶匙`:'';
+  const kB=gB*KC.g+pB*KC.p+KC.d+vB*KC.v+fB*KC.f+KC.o,kL=gL*KC.g+pL*KC.p+yL*KC.d+vL*KC.v+fL*KC.f+oL*KC.o,kD=gD*KC.g+pD*KC.p+vD*KC.v+oD*KC.o,tot=kB+kL+kD;
+  const rows=M.map((d,i)=>{
+    const b=[f(d[0],gB),f(d[1],1),pB>1?f(d[2],1):'',f('milk',1),'無調味堅果 1 湯匙',vg(d[3],vB),fr(d[4],fB)];
+    const l=[f(d[5],gL),f(d[6],pL),vg(d[7],vL),oil(oL),f('yogurt',yL),fr('飯後'+d[8],fL)];
+    const dn=[f(d[9],gD),...(pD>=2?[f(d[10],1),f(d[11],pD-1)]:[f(d[10],pD)]),vg(d[12],vD),oil(oD)];
+    return [DAYS[i],...[b,l,dn].map(x=>x.filter(Boolean).join('、'))];
+  });
+  const H=[['早餐',kB],['午餐',kL],['晚餐',kD]];
+  $('menuT').innerHTML=`<thead><tr><th>日</th>${H.map(h=>`<th>${h[0]}<em>約 ${fmt(h[1])} 大卡</em></th>`).join('')}</tr></thead><tbody>`+rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map((c,j)=>`<td data-l="${H[j][0]}（約 ${fmt(H[j][1])} 大卡）">${c}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('menuNote').textContent=`每天約 ${fmt(tot)} 大卡，依上方六大類份數（${g[0]} 大卡等級）排出，三餐已包含全部份數，不另排點心。肉魚為生重；蔬菜為煮熟後的量；水果每份約一個拳頭大。同類可互換，例如 1/4 碗飯 = 1 片吐司 = 55 公克地瓜；不喝牛奶可換無糖豆漿 240 毫升；吃素可把肉魚換成同份數的豆腐、豆干、毛豆或蛋。`+(p.kcal-tot>150?`比每日建議 ${fmt(p.kcal)} 大卡少約 ${fmt(p.kcal-tot)} 大卡，可另加點心補足，例如香蕉牛奶（約 240 大卡）。`:'');
+  menuTxt=`七日菜單（${g[0]} 大卡等級）\n`+rows.map(r=>`${r[0]}\n  早餐：${r[1]}\n  午餐：${r[2]}\n  晚餐：${r[3]}`).join('\n');
+}
+function calc(){
+  const h=st.h/100,ok=st.h>=100&&st.w>=25&&st.age>=10;
+  if(!ok)return null;
+  const bmi=st.w/h/h,std=22*h*h,lo=18.5*h*h,hi=24*h*h;
+  const bmr=10*st.w+6.25*st.h-5*st.age+(st.sex==='m'?5:-161);
+  const tdee=bmr*+st.act;
+  const stage=!st.tw&&bmi>=30&&st.age>=18;
+  const tw=st.tw&&st.tw>=25?st.tw:stage?r1(Math.max(std,st.w*0.9)):r1(std);
+  const diff=tw-st.w,dir=Math.abs(diff)<0.5?0:Math.sign(diff);
+  let pace=+st.pace,warn=[];
+  if(dir>0&&pace>0.5)pace=0.5;
+  if(st.age<18)warn.push('未滿 18 歲仍在發育，成人 BMI 標準與熱量公式不適用，請改用兒童青少年生長曲線，並在醫師或營養師指導下調整體重，不建議自行節食。');
+  else if(st.age>=65)warn.push('65 歲以上 BMI 建議維持在 22–27，減重時更要顧好蛋白質與肌力，建議先諮詢醫師。');
+  const floor=st.sex==='m'?1500:1200;
+  let kcal=dir===0?tdee:tdee+dir*pace*7700/7;
+  if(dir<0&&kcal<floor){kcal=floor;pace=Math.max(0.05,(tdee-floor)*7/7700);const add=Math.round(3.3*st.w*0.5);warn.push(`每日熱量不建議低於 ${floor} 大卡，已以 ${floor} 大卡計算，實際速度約每週 ${r1(pace)} 公斤。想再快一些，請靠增加運動量而不是少吃：每天多快走 30 分鐘約多消耗 ${add} 大卡，一週約可多減 ${r1(add*7/7700)} 公斤。`)}
+  if(stage)warn.unshift(`BMI 30 以上，建議分階段：第一階段先減 10%，到 ${r1(tw)} 公斤（約可明顯改善血壓、血糖），達成後再往標準體重 ${r1(std)} 公斤前進。也可直接輸入其他目標。`);
+  if(tw<lo-0.05)warn.push(`目標低於健康範圍（${r1(lo)} 公斤以上），BMI 會小於 18.5，建議調高目標。`);
+  if(tw>hi+0.05&&dir>0)warn.push('目標高於健康範圍上限，請確認是否為增肌需求。');
+  const weeks=dir===0?0:Math.ceil(Math.abs(diff)/pace);
+  const pk=dir===0?1.2:1.6,pw=Math.min(st.w,hi);
+  const prot=Math.round(Math.min(pw*pk,kcal*0.3/4)),fat=Math.round(kcal*0.27/9),carb=Math.max(0,Math.round((kcal-prot*4-fat*9)/4));
+  return {bmi,std,lo,hi,bmr,tdee,tw,diff,dir,pace,kcal,weeks,warn,prot,fat,carb,h,pk,pw,stage};
+}
+
+function render(){
+  for(const id of ['sex','lvl'])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(st[id])));
+  $('types').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',st.types.includes(b.dataset.id)));
+  $('daysV').textContent=st.days;$('minsV').textContent=st.mins;
+  save();
+  const p=calc();plan=p||{};
+  if(!p){$('bmi').textContent='--';$('cat').textContent='請填入身高、體重、年齡';return}
+  const z=zoneOf(p.bmi);
+  $('who').textContent=`${st.sex==='m'?'男':'女'}・${st.age} 歲・${st.h} 公分`;
+  $('bmi').textContent=p.bmi.toFixed(1);$('cat').textContent=z[0];$('cat').style.color=z[1];$('catTxt').innerHTML=st.age<18?'<span class="agew">未滿 18 歲請改用兒童青少年生長曲線判讀，此分級僅供參考</span>':z[2];
+  $('ticks').innerHTML=[15,18.5,24,27,35].map(v=>`<span style="left:${posPct(v)}%">${v===15?'':v===35?'35+':v}</span>`).join('');
+  $('pinNow').style.left=pinPct(p.bmi)+'%';
+  const tb=p.tw/p.h/p.h;$('pinT').style.left=pinPct(tb)+'%';$('pinT').style.display=Math.abs(tb-p.bmi)<0.15?'none':'';
+  $('std').textContent=r1(p.std)+' 公斤';$('rng').textContent=`${r1(p.lo)}–${r1(p.hi)} 公斤`;
+  $('bmr').textContent=fmt(p.bmr)+' 大卡';$('tdee').textContent=fmt(p.tdee)+' 大卡';
+  if(!st.tw)els.tw.placeholder=r1(p.tw);
+  const minor=st.age<18;document.querySelector('.goal').classList.toggle('minor',minor);
+  [...els.pace.options].forEach(o=>o.disabled=p.dir>0&&+o.value>0.5);
+  els.pace.value=p.dir>0&&+st.pace>0.5?'0.5':st.pace;
+  $('gTitle').textContent=minor?'未滿 18 歲：先吃得均衡、動得規律':p.stage?`第一階段減到 ${r1(p.tw)} 公斤，每日約吃 ${fmt(p.kcal)} 大卡`:p.dir===0?`維持 ${r1(p.tw)} 公斤，每日約吃 ${fmt(p.kcal)} 大卡`:`${p.dir<0?'減':'增'}到 ${r1(p.tw)} 公斤，每日約吃 ${fmt(p.kcal)} 大卡`;
+  $('kcal').textContent=fmt(p.kcal);
+  $('wk').textContent=p.dir===0?'—':p.weeks;$('wkL').textContent=p.dir===0?'已在目標附近':`預計週數（約 ${Math.max(1,Math.round(p.weeks/4.3))} 個月）`;
+  $('diff').textContent=(p.diff>0?'+':'')+r1(p.diff)+' kg';
+  $('warn').innerHTML=p.warn.map(t=>`<div>${t}</div>`).join('');
+  // servings：依國健署熱量等級，再依蛋白質需求調整
+  const g0=GUIDE.reduce((a,b)=>Math.abs(b[0]-p.kcal)<Math.abs(a[0]-p.kcal)?b:a);
+  const A=adjServ(g0,p.prot),g=A.g;
+  const sp=g0.slice(1).map((q,i)=>`<div class="srv"><span>${FG[i][0]}</span><span class="dots">${'<i></i>'.repeat(Math.floor(g[i+1]))}${g[i+1]%1?'<i class="h"></i>':''}</span><span class="q">${g[i+1]} ${FG[i][1]}${g[i+1]!==q?`<small>${g[i+1]>q?'+':'−'}${i===0?Math.round(Math.abs(g[i+1]-q)*4)+' 份':Math.abs(r1(g[i+1]-q))}</small>`:''}</span></div>`).join('');
+  $('srv').innerHTML=`<div class="hint" style="margin-bottom:4px">${g0[0]} 大卡等級${A.n?'，已依蛋白質需求調整（小字為增減份數）':''}</div>`+sp;
+  // macros：由菜單份數實際算出
+  const mk=A.m,mkc=mk.p*4+mk.c*4+mk.f*9;
+  const M=[['蛋白質',mk.p,4,'var(--tom)'],['碳水化合物',mk.c,4,'var(--sun)'],['脂肪',mk.f,9,'var(--sky)']];
+  $('macros').innerHTML=M.map(m=>{const pc=Math.round(m[1]*m[2]/mkc*100);return `<div class="mac"><div class="t"><span>${m[0]}</span><span class="num">${m[1]} g・${pc}%</span></div><div class="bar"><i style="width:${pc}%;background:${m[3]}"></i></div></div>`}).join('');
+  const gap=p.prot-mk.p;
+  $('macroNote').textContent=`依下方菜單份數計算。蛋白質建議約 ${p.prot} 克（每公斤 ${p.pk} 克${p.pw<st.w?`，以 ${r1(p.pw)} 公斤為基準`:''}），${gap>5?`菜單提供 ${mk.p} 克，還差約 ${gap} 克。可把 ${Math.min(Math.ceil(gap/7),g[5])} 份水果換成無糖豆漿 190 毫升，每份多約 7 克蛋白質，熱量差不多。`:'菜單已達到建議量。'}${p.dir<0?'減重時足夠的蛋白質有助保留肌肉。':p.dir>0?'搭配肌力訓練幫助增肌。':''}`;
+  // meals
+  renderMeals(g,p);
+  const T=p.dir<0?['每餐先吃蔬菜、再吃蛋白質、最後吃澱粉，較有飽足感','以無糖飲料與白開水取代含糖飲料，每日喝水約 '+fmt(st.w*30)+' 毫升','烹調多用蒸、煮、烤，少油炸與勾芡','晚餐後避免宵夜，睡前 3 小時不再進食','每週量一次體重，固定在早上起床如廁後']
+    :p.dir>0?['每天多加 1–2 次點心，如香蕉牛奶、優格加燕麥','每餐都要有一份蛋白質，訓練後 1 小時內補充蛋白質與澱粉','選擇熱量密度較高的健康食物：堅果、酪梨、全穀','肌力訓練是增重成為肌肉的關鍵，每週至少 2–3 次','每日喝水約 '+fmt(st.w*35)+' 毫升']
+    :['三餐定時定量，維持六大類食物均衡','每日蔬菜至少 3 份、水果 2 份','每日喝水約 '+fmt(st.w*30)+' 毫升','規律運動並維持肌力訓練','每兩週量一次體重，波動 1 公斤內即正常'];
+  if(minor)T.splice(0,T.length,'三餐正常吃，不要跳過早餐，也不要自行節食或吃減肥產品','每天喝 1.5–2 杯乳品，幫助骨骼與身高發育','每餐有全穀、蛋白質與蔬菜，水果每天 2 份','少喝含糖飲料、少吃炸物與零食','每天累積 60 分鐘身體活動，每週至少 3 天包含跳躍或肌力運動','想調整體重，請和家長、校護或醫師討論，用生長曲線評估');
+  $('tips').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
+  drawChart();renderWeek();
+}
+
+const chart=$('chart');
+function drawChart(){
+  const p=plan;if(!p.bmi)return;
+  const W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)return;
+  const L=44,R=W<520?48:80,Tp=28,B=34;
+  const wk=Math.max(p.weeks,8),n=Math.min(wk,104);
+  const pts=[];for(let i=0;i<=n;i++){const d=p.dir===0?0:Math.min(i*p.pace,Math.abs(p.diff))*p.dir;pts.push([i,st.w+d])}
+  const ys=[st.w,p.tw,p.lo,p.hi];let y0=Math.min(...ys)-2,y1=Math.max(...ys)+2;
+  const X=i=>L+(W-L-R)*i/n,Y=v=>Tp+(H-Tp-B)*(1-(v-y0)/(y1-y0));
+  const step=(y1-y0)>30?10:(y1-y0)>12?5:2;let grid='';
+  for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step)grid+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="currentColor" fill-opacity=".6">${v}</text>`;
+  const xs=n<=12?2:n<=30?4:n<=60?8:16;let xt='';
+  for(let i=0;i<=n;i+=xs*(W<520?2:1))xt+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="13" fill="currentColor" fill-opacity=".6">${i===0?'現在':i+'週'}</text>`;
+  const band=`<rect x="${L}" y="${Y(p.hi)}" width="${W-L-R}" height="${Y(p.lo)-Y(p.hi)}" fill="var(--leaf)" fill-opacity=".12"/><text x="${W-R+6}" y="${(Y(p.hi)+Y(p.lo))/2+4}" font-size="13" fill="var(--leaf)">${W<520?'健康':'健康範圍'}</text>`;
+  const line=pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
+  const area=line+`L${X(n)} ${H-B}L${X(0)} ${H-B}Z`;
+  const ei=p.dir===0?n:Math.min(p.weeks,n);
+  chart.innerHTML=band+grid+xt+`<path d="${area}" fill="var(--tom)" fill-opacity=".1"/><path d="${line}" fill="none" stroke="var(--tom)" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="${X(0)}" cy="${Y(st.w)}" r="6" fill="var(--ink)"/><circle cx="${X(ei)}" cy="${Y(p.tw)}" r="7" fill="var(--tom)" stroke="var(--card)" stroke-width="3"/>
+  <text x="${Math.min(X(ei),W-R-4)}" y="${Y(p.tw)+(p.dir>0?-14:24)}" text-anchor="${X(ei)>W*0.7?'end':'middle'}" font-size="15" font-weight="800" fill="var(--tom)">${r1(p.tw)} kg${p.dir?'・第 '+p.weeks+' 週':''}</text>
+  <text x="${X(0)+10}" y="${Y(st.w)+(p.dir<0?-12:22)}" font-size="14" font-weight="700" fill="currentColor">${r1(st.w)} kg</text>`;
+  $('chartT').textContent=p.dir===0?'體重維持在健康範圍':`每週${p.dir<0?'減':'增'} ${r1(p.pace)} 公斤的體重變化預估`;
+}
+const ro=new ResizeObserver(drawChart);ro.observe(chart);
+
+let weekTxt='';
+function renderWeek(){
+  const p=plan;if(!p.bmi)return;
+  const low=p.bmi>=30||st.age>=65,HI=['jog','rope','hiit'];
+  let sel=EX.filter(x=>st.types.includes(x.id));const swapped=low?sel.filter(x=>HI.includes(x.id)).map(x=>x.n):[];
+  if(low){sel=sel.filter(x=>!HI.includes(x.id));if(swapped.length&&!sel.some(x=>x.k==='c'))sel.push(EX[0])}
+  $('types').querySelectorAll('.chip').forEach(b=>b.classList.toggle('dim',low&&HI.includes(b.dataset.id)));
+  const cardio=sel.filter(x=>x.k==='c'),str=sel.filter(x=>x.k==='s'),flex=sel.filter(x=>x.k==='f');
+  const n=+st.days,pos=POS[n],lv=+st.lvl;
+  const nS=str.length?(p.dir>0?Math.min(n,Math.max(2,Math.ceil(n*0.6))):(cardio.length||flex.length?2:n)):0;
+  const nF=flex.length&&n-nS>1?1:0;
+  const slots=[];const sIdx=[];
+  for(let k=0;k<nS;k++)sIdx.push(Math.round(k*(n/nS)));
+  let ci=0,si=0,sp=0;
+  for(let k=0;k<n;k++){
+    if(sIdx.includes(k)){const e=str[si++%str.length];slots.push({e,split:SPLIT[e.id][sp++%3]})}
+    else if(nF&&k===n-1)slots.push({e:flex[0]});
+    else if(cardio.length)slots.push({e:cardio[ci++%cardio.length]});
+    else if(str.length){const e=str[si++%str.length];slots.push({e,split:SPLIT[e.id][sp++%3]})}
+    else slots.push({e:flex[0]});
+  }
+  let tMin=0,tK=0,eq=0;
+  const days=DN.map((d,i)=>{
+    const k=pos.indexOf(i);
+    if(k<0)return {d,rest:true};
+    const s=slots[k],m=st.mins,kc=s.e.met*(0.85+lv*0.15)*st.w*m/60;
+    tMin+=m;tK+=kc;eq+=s.e.k!=='c'?0:s.e.met>=6?m*2:m;
+    const items=s.split?['暖身 5 分鐘（動態伸展）',...s.split[1].map(x=>x+(x.includes('秒')?' × '+(lv+2)+' 組':'　'+SETS[lv])),...(st.age>=65?['平衡：扶椅背單腳站 30 秒 × 左右各 3 次']:[]),'收操伸展 5 分鐘']:s.e.p;
+    return {d,s,m,kc,items,title:s.split?`${s.e.n}・${s.split[0]}`:s.e.n};
+  });
+  $('week').innerHTML=days.map(x=>x.rest?`<div class="day rest"><div class="dn">週${x.d}</div><div class="ty">休息</div><div class="mt">散步或伸展 10 分鐘，讓肌肉恢復</div></div>`
+    :`<div class="day"><div class="dn">週${x.d}<span class="num">${x.m} 分</span></div><span class="tag" style="background:${x.s.e.c}">${x.s.e.k==='s'?'肌力':x.s.e.k==='f'?'柔軟度':'有氧'}・${LV[lv]}</span><div class="ty">${x.title}</div><div class="mt">約 ${fmt(x.kc)} 大卡</div><ul>${x.items.map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('');
+  $('sMin').textContent=tMin;$('sKcal').textContent=fmt(tK);
+  const pc=Math.round(eq/150*100),sd=days.filter(x=>!x.rest&&x.s.e.k==='s').length;$('sWho').textContent=pc+'%';
+  $('sWhoL').textContent=(pc>=100?'已達':'達成')+' WHO 每週 150 分鐘有氧建議（只算有氧，高強度 1 分鐘算 2 分鐘）';
+  $('sStr').textContent=sd+' 天';$('sStrL').textContent=sd>=2?'肌力訓練，已達 WHO 每週 2 天建議':'肌力訓練，WHO 建議每週至少 2 天';
+  const tips=[];
+  if(swapped.length)tips.push(`${p.bmi>=30?'BMI 30 以上':'65 歲以上'}建議先做低衝擊運動保護膝蓋與關節，已暫時把${swapped.join('、')}換成${cardio.map(x=>x.n).join('、')||'快走'}。`);
+  const cd=days.filter(x=>!x.rest&&x.s.e.k==='c').length;
+  const need=Math.max(0,150-eq),rd=days.filter(x=>x.rest).length;
+  if(pc<100)tips.push(cardio.length?`有氧還差 ${need} 分鐘才達 WHO 建議：可在休息日加做 ${Math.ceil(need/Math.max(1,rd)/5)*5} 分鐘快走（${rd} 天），或把每週天數調高。`:'目前沒有安排有氧運動，建議勾選快走、騎自行車或游泳，每週累積 150 分鐘。');
+  if(sd<2)tips.push(str.length?'肌力訓練不到 2 天：把每週天數調到 3 天以上，系統會排 2 天肌力。':'沒有安排肌力訓練，WHO 建議每週至少 2 天：可勾選重量訓練或居家徒手。');
+  $('exTip').innerHTML=tips.map(t=>`<p>${t}</p>`).join('');
+  const imp=n<=3?'1.375':n<=5?'1.55':'1.725',nm=v=>[...els.act.options].find(o=>o.value===v).textContent.split('（')[0];
+  const same=imp===String(st.act);
+  $('actTxt').textContent=same?`上方每日建議熱量已依「${nm(imp)}」活動量計算，運動消耗已經包含在內，不用另外吃回來。`:`這份菜單每週運動 ${n} 天，接近「${nm(imp)}」活動量，你目前選的是「${nm(String(st.act))}」。每日建議熱量已含活動量，運動消耗不用另外吃回來。`;
+  $('actBtn').hidden=same;$('actBtn').textContent=`改用「${nm(imp)}」重算熱量`;$('actBtn').dataset.v=imp;
+  weekTxt=`一週運動菜單（${LV[lv]}，每週 ${n} 天、每次 ${st.mins} 分鐘）\n`+days.map(x=>x.rest?`週${x.d}：休息、伸展`:`週${x.d}：${x.title}（約 ${fmt(x.kc)} 大卡）\n  - ${x.items.join('\n  - ')}`).join('\n')+`\n合計 ${tMin} 分鐘，約 ${fmt(tK)} 大卡`;
+}
+$('actBtn').addEventListener('click',()=>{st.act=$('actBtn').dataset.v;els.act.value=st.act;render()});
+$('copyMenu').addEventListener('click',async()=>{const b=$('copyMenu');try{await navigator.clipboard.writeText(menuTxt);b.textContent='已複製'}catch(e){b.textContent='無法複製'}setTimeout(()=>b.textContent='複製七日菜單',1600)});
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(weekTxt);b.textContent='已複製'}catch(e){b.textContent='無法複製'}setTimeout(()=>b.textContent='複製運動菜單',1600)});
+render();
+
+// 健康週報：每週更新這兩個陣列與日期
+const NEWS_DATE='2026/12/03–12/09 這一週・更新於 2026/12/09';
+const NEWS=[
+ {r:'tw',d:'12/03',t:'國健署 7000 多人拚腰瘦，3 個月減腰圍相當 50 層樓高',s:'「逆轉代謝 健康加值」活動超過 7000 人參與，3 個月總腰圍減少約 1.5 萬公分，逾千人成功擺脫代謝症候群。',src:'客新聞 HakkaNews',u:'https://hakkanews.tw/2026/12/03/315950/'},
+ {r:'tw',d:'12/04',t:'網售違法藥品近九成是瘦瘦針，藥師提醒屬偽藥',s:'藥師公會通報的 2,759 件網路違法販售案中，近九成是瘦瘦針；沒有經過醫師處方、藥師調劑而在網路流通的處方藥屬於偽藥。',src:'中央社',u:'https://www.cna.com.tw/news/ahel/202612040130.aspx'},
+ {r:'tw',d:'12/07',t:'2026 五大健康養生潮流恐傷身，瘦瘦針、高蛋白飲食都上榜',s:'使用 GLP-1 減重藥若沒有搭配肌力訓練與營養管理，減掉的體重可能包含肌肉等瘦體組織。',src:'聯合新聞網 元氣網',u:'https://health.udn.com/health/story/6008/9924812'},
+ {r:'int',d:'12/07',t:'禮來新一代減重藥 retatrutide 正面對決勝過 Zepbound',s:'第三期臨床試驗逾 800 名肥胖成人，80 週後 retatrutide 組平均減重 25.7%，Zepbound 組 20.3%。仍屬試驗結果，尚未上市。',src:'ABC News',u:'https://abcnews.com/Health/eli-lilly-generation-weight-loss-drug-beat-zepbound/story?id=138719654'},
+ {r:'int',d:'12/07',t:'諾和諾德口服 Wegovy 減重藥 12 月 21 日在丹麥上市',s:'口服錠與針劑同為 semaglutide 成分。台灣目前尚未核准口服 GLP-1 藥物用於減重。',src:'Euronews',u:'https://www.euronews.com/2026/12/07/novos-weight-loss-pill-to-become-available-in-denmark-on-21-december'},
+ {r:'int',d:'12/08',t:'《刺胳針》分析：Wegovy 在更年期前、中、後女性都有明顯減重效果',s:'為探索性分析，資訊來自藥廠新聞稿，非獨立報導，解讀時請留意。',src:'GlobeNewswire（Novo Nordisk 新聞稿）',u:'https://www.globenewswire.com/news-release/2026/12/08/3416923/0/en/novo-s-wegovy-shows-substantial-weight-loss-before-during-and-after-menopause-according-to-new-analyses-published-in-the-lancet.html'}
+];
+const SRCS=[
+ ['國民健康署 新聞稿','https://www.hpa.gov.tw/','官方'],['衛福部食藥署','https://www.fda.gov.tw/','用藥安全'],['中央社 健康新聞','https://www.cna.com.tw/list/ahel.aspx','國內'],['聯合新聞網 元氣網','https://health.udn.com/','國內'],['康健雜誌','https://www.commonhealth.com.tw/','國內'],
+ ['WHO 世界衛生組織','https://www.who.int/news','國際官方'],['Reuters Healthcare','https://www.reuters.com/business/healthcare-pharmaceuticals/','國際'],['Medscape','https://www.medscape.com/','醫學']
+];
+{
+  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const item=n=>`<article class="nitem"><time>${esc(n.d)}</time><div><a class="t" href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a><p>${esc(n.s)}</p><div class="by">來源：${esc(n.src)}</div></div></article>`;
+  document.getElementById('newsDate').textContent=NEWS_DATE;
+  document.getElementById('newsTW').innerHTML=NEWS.filter(n=>n.r==='tw').map(item).join('');
+  document.getElementById('newsINT').innerHTML=NEWS.filter(n=>n.r==='int').map(item).join('');
+  document.getElementById('srcs').innerHTML=SRCS.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} <span>${esc(x[2])}</span></a>`).join('');
+}
+}
+</script>
+</body>
+</html>
